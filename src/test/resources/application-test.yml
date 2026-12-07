@@ -1,0 +1,9 @@
+spring:
+  jpa:
+    show-sql: false
+
+payflow:
+  jwt:
+    secret: dGhpcy1pcy1hLXRlc3Qtb25seS0yNTYtYml0LXNlY3JldC1rZXktZm9yLXBheWZsb3c=
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000
