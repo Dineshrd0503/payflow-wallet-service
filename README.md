@@ -31,8 +31,9 @@ Spring Boot backend service for Payflow wallets, double-entry ledger accounting,
   - `security`: `JwtProperties`, `UserPrincipal`, `CustomUserDetailsService`, `JwtService` (dual `ACCESS` / `REFRESH` HS256 JWTs), `JwtAuthenticationFilter`, and stateless `SecurityConfig`.
   - `dto`, `service` & `controller`: `RegisterRequest`, `LoginRequest`, `RefreshTokenRequest`, `SetPinRequest`, `AuthResponse`, `UserprofileResponse` (with redacted `toString()`), `AuthService`, and `AuthController` (`/api/v1/auth/register`, `/login`, `/refresh`, `/me`, `/pin`).
   - `tests`: `JwtServiceTest`, `AuthServiceTest`, and `AuthControllerIntegrationTest`.
+- **Wallet Module (`com.payflow.wallet.wallet`, In Progress — Step 1 Complete):**
+  - `domain`: `Wallet`, `WalletStatus` (`ACTIVE`, `FROZEN`, `CLOSED`), `LedgerEntry` (immutable append-only audit line), and `LedgerEntryType` (`DEBIT`, `CREDIT`) validated against `wallets` and `ledger_entries`. *(Next up: repositories, `WalletService`, `WalletController`, and tests.)*
 - **Upcoming Domain Packages (skeletons via `package-info.java`):**
-  - `com.payflow.wallet.wallet` — Wallets and the double-entry ledger.
   - `com.payflow.wallet.payment` — Transfers, top-ups, and idempotency.
   - `com.payflow.wallet.outbox` — Transactional outbox and Kafka publishing.
 
