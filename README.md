@@ -15,7 +15,7 @@ Spring Boot backend service for Payflow wallets, double-entry ledger accounting,
 
 ## Current Project Context
 
-**Module 1 (Foundation & Infrastructure)** and **Module 2 (`auth` — Users, Security & JWT)** are complete:
+**Module 1 (Foundation & Infrastructure)**, **Module 2 (`auth` — Users, Security & JWT)**, and **Module 3 (`wallet` — Wallets & Double-Entry Ledger)** are complete:
 
 - **Application Entry Point:** `com.payflow.wallet.WalletServiceApplication` (`@ConfigurationPropertiesScan`)
 - **Common Configuration (`com.payflow.wallet.common.config`):**
@@ -31,8 +31,11 @@ Spring Boot backend service for Payflow wallets, double-entry ledger accounting,
   - `security`: `JwtProperties`, `UserPrincipal`, `CustomUserDetailsService`, `JwtService` (dual `ACCESS` / `REFRESH` HS256 JWTs), `JwtAuthenticationFilter`, and stateless `SecurityConfig`.
   - `dto`, `service` & `controller`: `RegisterRequest`, `LoginRequest`, `RefreshTokenRequest`, `SetPinRequest`, `AuthResponse`, `UserprofileResponse` (with redacted `toString()`), `AuthService`, and `AuthController` (`/api/v1/auth/register`, `/login`, `/refresh`, `/me`, `/pin`).
   - `tests`: `JwtServiceTest`, `AuthServiceTest`, and `AuthControllerIntegrationTest`.
-- **Wallet Module (`com.payflow.wallet.wallet`, In Progress — Step 1 Complete):**
-  - `domain`: `Wallet`, `WalletStatus` (`ACTIVE`, `FROZEN`, `CLOSED`), `LedgerEntry` (immutable append-only audit line), and `LedgerEntryType` (`DEBIT`, `CREDIT`) validated against `wallets` and `ledger_entries`. *(Next up: repositories, `WalletService`, `WalletController`, and tests.)*
+- **Wallet Module (`com.payflow.wallet.wallet`):**
+  - `domain`: `Wallet` (minor-unit `long` balance, `@Version` optimistic locking, active/positive/overflow guards), `WalletStatus` (`ACTIVE`, `FROZEN`, `CLOSED`), `LedgerEntry` (immutable append-only audit line), and `LedgerEntryType` (`DEBIT`, `CREDIT`) validated against `wallets` and `ledger_entries`.
+  - `repository`: `WalletRepository` (including single-row `findByIdForUpdate` and deadlock-safe ordered multi-wallet `findAllByIdInOrderByIdAsc` pessimistic locks) and `LedgerEntryRepository` (paginated newest-first history and transaction entry lookup).
+  - `dto`, `service` & `controller`: `WalletResponse`, `LedgerEntryResponse`, `PagedResponse<T>`, `WalletService` (wallet provisioning, balance/ledger reads, atomic locked `credit`/`debit`; auto-called by `AuthService` on registration), and `WalletController` (`GET /api/v1/wallets/me`, `GET /api/v1/wallets/me/ledger` with `page`/`size` clamping, secured via `bearerAuth`).
+  - `tests`: `WalletTest` (5 domain unit tests), `WalletServiceTest` (11 Mockito unit tests), and `WalletControllerIntegrationTest` (2 Testcontainers integration tests).
 - **Upcoming Domain Packages (skeletons via `package-info.java`):**
   - `com.payflow.wallet.payment` — Transfers, top-ups, and idempotency.
   - `com.payflow.wallet.outbox` — Transactional outbox and Kafka publishing.
@@ -275,7 +278,7 @@ On macOS / Linux:
 ./mvnw test
 ```
 
-The suite runs 28 tests across unit tests (`GlobalExceptionHandlerTest`, `JwtServiceTest`, `AuthServiceTest`) and Testcontainers `postgres:16-alpine` integration tests (`AuthControllerIntegrationTest`, `WalletServiceApplicationTests`) using the `test` profile.
+The suite runs 46 tests across unit tests (`GlobalExceptionHandlerTest`, `JwtServiceTest`, `AuthServiceTest`, `WalletTest`, `WalletServiceTest`) and Testcontainers `postgres:16-alpine` integration tests (`AuthControllerIntegrationTest`, `WalletControllerIntegrationTest`, `WalletServiceApplicationTests`) using the `test` profile.
 
 ### 3. Run the Application
 

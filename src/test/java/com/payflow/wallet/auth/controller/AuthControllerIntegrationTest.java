@@ -8,6 +8,7 @@ import com.payflow.wallet.auth.repository.UserRepository;
 import com.payflow.wallet.auth.security.JwtProperties;
 import com.payflow.wallet.auth.security.JwtService;
 import com.payflow.wallet.auth.security.UserPrincipal;
+import com.payflow.wallet.wallet.repository.WalletRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,9 @@ class AuthControllerIntegrationTest {
 	private UserRepository userRepository;
 
 	@Autowired
+	private WalletRepository walletRepository;
+
+	@Autowired
 	private PasswordEncoder passwordEncoder;
 
 	@Autowired
@@ -52,6 +56,7 @@ class AuthControllerIntegrationTest {
 
 	@BeforeEach
 	void cleanUp() {
+		walletRepository.deleteAll();
 		userRepository.deleteAll();
 	}
 
@@ -109,10 +114,11 @@ class AuthControllerIntegrationTest {
 				.andExpect(jsonPath("$.user.fullname").value("Alice"))
 				.andExpect(jsonPath("$.user.pinConfigured").value(false));
 
-		// Verify password is stored hashed in PostgreSQL, never plaintext
+		// Verify password is stored hashed in PostgreSQL and a wallet was automatically created
 		User persistedUser = userRepository.findByEmailIgnoreCase("alice@payflow.test").orElseThrow();
 		assertNotEquals("StrongPassword123", persistedUser.getPasswordHash());
 		assertTrue(passwordEncoder.matches("StrongPassword123", persistedUser.getPasswordHash()));
+		assertTrue(walletRepository.existsByUserId(persistedUser.getId()));
 
 		// Case-insensitive duplicate registration -> 409 ProblemDetail
 		mockMvc.perform(post("/api/v1/auth/register")

@@ -15,6 +15,8 @@ import com.payflow.wallet.auth.security.UserPrincipal;
 import com.payflow.wallet.common.exception.BusinessException;
 import com.payflow.wallet.common.exception.ConflictException;
 import com.payflow.wallet.common.exception.ResourceNotFoundException;
+import com.payflow.wallet.wallet.service.WalletService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -49,6 +52,8 @@ class AuthServiceTest {
 	private UserRepository userRepository;
 	@Mock
 	private AuthenticationManager authenticationManager;
+	@Mock
+	private WalletService walletService;
 
 	private PasswordEncoder passwordEncoder;
 	private JwtService jwtService;
@@ -63,7 +68,7 @@ class AuthServiceTest {
 				604_800_000L
 		);
 		jwtService = new JwtService(properties);
-		authService = new AuthService(userRepository, passwordEncoder, jwtService, properties, authenticationManager);
+		authService = new AuthService(userRepository, passwordEncoder, jwtService, properties, authenticationManager,walletService);
 	}
 
 	@Test
@@ -84,6 +89,7 @@ class AuthServiceTest {
 		assertEquals("Alice", persisted.getFullName());
 		assertNotEquals("secret123", persisted.getPasswordHash());
 		assertTrue(passwordEncoder.matches("secret123", persisted.getPasswordHash()));
+		verify(walletService).createWalletForUser(persisted.getId());
 
 		assertEquals("alice@example.com", response.user().email());
 		assertEquals("Alice", response.user().fullname());
@@ -97,6 +103,7 @@ class AuthServiceTest {
 
 		assertThrows(ConflictException.class,
 				() -> authService.register(new RegisterRequest("alice@example.com", "Alice", "secret123")));
+		verifyNoInteractions(walletService);
 	}
 
 	@Test

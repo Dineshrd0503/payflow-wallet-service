@@ -40,8 +40,8 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**",
                                 "/actuator/health")
-                        .permitAll()
-                        .anyRequest().authenticated())
+                        .permitAll() //only endpoints which user calss befre logging in belongs here
+                        .anyRequest().authenticated()) //protects all other requests in this project
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> exceptionResolver
                                 .resolveException(request, response, null, authException))
