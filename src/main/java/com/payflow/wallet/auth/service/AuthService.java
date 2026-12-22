@@ -27,6 +27,7 @@ import com.payflow.wallet.auth.security.JwtService;
 import com.payflow.wallet.common.exception.BusinessException;
 import com.payflow.wallet.common.exception.ConflictException;
 import com.payflow.wallet.common.exception.ResourceNotFoundException;
+import com.payflow.wallet.wallet.service.WalletService;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
@@ -45,6 +46,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
     private final AuthenticationManager authenticationManager;
+    private final WalletService walletService;
 
     /** Creates a new active user with a BCrypt-hashed password and returns initial JWT tokens. */
     @Transactional 
@@ -58,6 +60,7 @@ public class AuthService {
             passwordEncoder.encode(request.password())
         );
         User saved=userRepository.save(user);
+        walletService.createWalletForUser(saved.getId());
        return  buildAuthResponse(saved);
     }
 
