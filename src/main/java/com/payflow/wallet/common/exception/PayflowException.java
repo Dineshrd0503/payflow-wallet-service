@@ -15,6 +15,7 @@ public class PayflowException extends BusinessException {
 		super(message, httpStatus, code);
 	}
 
+	/** Alias returning the underlying BusinessException error code. */
 	public String getCode() {
 		return getErrorCode();
 	}

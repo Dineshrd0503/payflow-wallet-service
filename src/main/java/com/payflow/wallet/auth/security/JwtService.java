@@ -63,10 +63,12 @@ public class JwtService {
         );
     }
 
+    /** Extracts the user's email address from verified JWT claims. */
     public String extractEmail(Claims claims){
         return claims.get("email",String.class);
     }
 
+    /** Extracts the user's UUID from the JWT "sub" (subject) claim. */
     public UUID extractUserId(Claims claims){
         return UUID.fromString(claims.getSubject());
     }

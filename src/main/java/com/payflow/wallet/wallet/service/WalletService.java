@@ -83,16 +83,19 @@ public class WalletService {
 		return saveBalanceAndLedger(wallet, transactionId, LedgerEntryType.DEBIT, amount, newBalance);
     }
 
+    /** Looks up a user's wallet or throws ResourceNotFoundException. */
     private Wallet findWalletByUserIdOrThrow(UUID userId){
         return walletRepository.findByUserId(userId)
         .orElseThrow(()->new ResourceNotFoundException("Wallet Not Found"));
     }
 
+    /** Acquires a pessimistic write lock on a wallet or throws ResourceNotFoundException. */
     private Wallet findWalletForUpdateOrThrow(UUID walletId){
         return walletRepository.findByIdForUpdate(walletId)
         .orElseThrow(()->new ResourceNotFoundException("Wallet Not Found"));
     }
 
+    /** Persists the updated wallet balance alongside its immutable ledger entry. */
     	private LedgerEntry saveBalanceAndLedger(
 			Wallet wallet,
 			UUID transactionId,

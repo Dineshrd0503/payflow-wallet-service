@@ -22,6 +22,10 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * Represents a payment record in the "transactions" table with a unique idempotency key
+ * and enforced PENDING -> COMPLETED | FAILED lifecycle transitions.
+ */
 @Entity
 @Table(name="transactions")
 @EntityListeners(AuditingEntityListener.class)
@@ -111,7 +115,7 @@ public class Transaction {
                 idempotencyKey, TransactionType.P2P_TRANSFER, amount, currency, sourceWalletId, targetWalletId, description);
     }
 
-      /** Factory helper for peer-to-peer transfers between two wallets. */
+      /** Factory helper for refund transactions between two wallets. */
     public static Transaction refund(
             String idempotencyKey,
             UUID sourceWalletId,
@@ -135,6 +139,7 @@ public class Transaction {
         this.status = TransactionStatus.FAILED;
     }
 
+     /** Ensures the transaction is still PENDING before applying a terminal state transition. */
      private void ensurePending() {
         if (this.status != TransactionStatus.PENDING) {
             throw new BusinessException(

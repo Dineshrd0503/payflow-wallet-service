@@ -16,10 +16,12 @@ public class BusinessException extends RuntimeException {
 		this.httpStatus = httpStatus;
 	}
 
+	/** Returns the machine-readable error code exposed in ProblemDetail responses. */
 	public String getErrorCode() {
 		return errorCode;
 	}
 
+	/** Returns the HTTP status mapped to this exception. */
 	public HttpStatus getHttpStatus() {
 		return httpStatus;
 	}

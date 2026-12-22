@@ -61,11 +61,13 @@ public static UserPrincipal from(User user) {
 
 }
 
+    /** Returns the user's email address as the Spring Security username. */
     @Override
     public String getUsername() {
         return email;
     }
 
+    /** Returns the user's hashed password for authentication checks. */
     @Override
     public @Nullable String getPassword() {
         return password;

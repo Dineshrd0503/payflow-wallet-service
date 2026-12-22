@@ -13,6 +13,7 @@ import jakarta.validation.constraints.Positive;
 @ConfigurationProperties(prefix="payflow.jwt")
 public record JwtProperties(@NotBlank String secret, @Positive long accessTokenExpirationMs, @Positive long refreshTokenExpirationMs) {
 
+    /** Redacts the signing secret so it is never leaked in logs. */
     @Override
     public String toString() {
         return "JwtProperties[secret=[REDACTED], accessTokenExpirationMs=" + accessTokenExpirationMs
