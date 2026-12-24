@@ -36,8 +36,10 @@ Spring Boot backend service for Payflow wallets, double-entry ledger accounting,
   - `repository`: `WalletRepository` (including single-row `findByIdForUpdate` and deadlock-safe ordered multi-wallet `findAllByIdInOrderByIdAsc` pessimistic locks) and `LedgerEntryRepository` (paginated newest-first history and transaction entry lookup).
   - `dto`, `service` & `controller`: `WalletResponse`, `LedgerEntryResponse`, `PagedResponse<T>`, `WalletService` (wallet provisioning, balance/ledger reads, atomic locked `credit`/`debit`; auto-called by `AuthService` on registration), and `WalletController` (`GET /api/v1/wallets/me`, `GET /api/v1/wallets/me/ledger` with `page`/`size` clamping, secured via `bearerAuth`).
   - `tests`: `WalletTest` (5 domain unit tests), `WalletServiceTest` (11 Mockito unit tests), and `WalletControllerIntegrationTest` (2 Testcontainers integration tests).
-- **Payment Module (`com.payflow.wallet.payment`, In Progress — Step 1 Complete):**
-  - `domain`: `Transaction` (immutable financial fields, unique `idempotencyKey`, enforced `PENDING` -> `COMPLETED` | `FAILED` transitions, `topUp`/`transfer` factory helpers), `TransactionType` (`TOPUP`, `P2P_TRANSFER`, `REFUND`), and `TransactionStatus` (`PENDING`, `COMPLETED`, `FAILED`) validated against `transactions`. *(Next up: `TransactionRepository`, `PaymentService`, `PaymentController`, and tests.)*
+- **Payment Module (`com.payflow.wallet.payment`, In Progress — Steps 1–2 & DTOs Complete):**
+  - `domain`: `Transaction` (immutable financial fields, unique `idempotencyKey`, enforced `PENDING` -> `COMPLETED` | `FAILED` transitions, `topUp`/`transfer`/`refund` factory helpers), `TransactionType` (`TOPUP`, `P2P_TRANSFER`, `REFUND`), and `TransactionStatus` (`PENDING`, `COMPLETED`, `FAILED`) validated against `transactions`.
+  - `repository`: `TransactionRepository` (`findByIdempotencyKey`, `existsByIdempotencyKey`, paginated `findByWalletIdOrderByCreatedAtDesc`, and IDOR-safe `findByIdAndWalletId`).
+  - `dto`: `TopUpRequest`, `TransferRequest` (with redacted `toString()` for `pin`), and `TransactionResponse`. *(Next up: `PaymentService`, `PaymentController`, and tests.)*
 - **Upcoming Domain Packages (skeletons via `package-info.java`):**
   - `com.payflow.wallet.outbox` — Transactional outbox and Kafka publishing.
 
